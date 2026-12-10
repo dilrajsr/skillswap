@@ -1,0 +1,22 @@
+{
+  "coins": {
+    "teaching": 40,
+    "attending": 10
+  },
+  "permissions": {
+    "profile:edit": ["teacher", "learner"],
+    "video:upload": ["teacher"],
+    "learners:browse": ["teacher", "admin"],
+    "session:request": ["learner", "teacher"],
+    "session:cancel": ["learner", "teacher"],
+    "session:respond": ["teacher", "learner"],
+    "session:end": ["teacher", "learner"],
+    "session:delete": ["admin"],
+    "chat:send": ["teacher", "learner"],
+    "chat:moderate": ["admin"],
+    "call:start": ["teacher", "learner"],
+    "call:join": ["teacher", "learner"],
+    "users:manage": ["admin"],
+    "stats:view": ["admin"]
+  }
+}
