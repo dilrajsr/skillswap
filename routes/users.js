@@ -1,100 +1,82 @@
 let express = require("express")
-let fs = require("fs")
-let path = require("path")
 let router = express.Router()
 
-let { User, Connection, safeUser, publicUser } = require("../db")
-let { verifyToken, requireRole } = require("../middleware/auth")
+let { User, safeUser, publicUser } = require("../models/User")
+let { verifyToken, requirePermission } = require("../middleware/auth")
+let { validate, rules } = require("../middleware/validate")
 let { uploadPicture, uploadVideo } = require("../middleware/upload")
+let { deleteUploadedFile } = require("../utils/files")
+let AppError = require("../utils/AppError")
 
-// ----- public tutor info (used by the home page, Find Tutor and the tutor profile) -----
+// ----- public tutor info (home page, Find Tutor and the tutor profile) -----
 
 router.get("/tutors", async (req, res) => {
-    let tutors = await User.find({ role: "teacher" })
+    let tutors = await User.find({ role: "teacher", suspended: { $ne: true } }).sort({ coins: -1 })
     res.json(tutors.map(publicUser))
 })
 
 router.get("/tutors/:id", async (req, res) => {
-    let tutor = await User.findOne({ id: req.params.id, role: "teacher" })
+    let tutor = await User.findOne({ id: req.params.id, role: "teacher", suspended: { $ne: true } })
     if (!tutor) {
-        return res.status(404).json({ message: "Tutor not found" })
+        throw new AppError(404, "Tutor not found")
     }
     res.json(publicUser(tutor))
+})
+
+// ----- teachers (and admins) can browse learners and what they want to learn -----
+
+router.get("/learners", verifyToken, requirePermission("learners:browse"), async (req, res) => {
+    let learners = await User.find({ role: "learner", suspended: { $ne: true } }).sort({ name: 1 })
+    res.json(learners.map(publicUser))
 })
 
 // ----- leaderboard (logged in users only) -----
 
 router.get("/leaderboard", verifyToken, async (req, res) => {
-    let tutors = (await User.find({ role: "teacher" })).map(publicUser)
-    let learners = (await User.find({ role: "learner" })).map(publicUser)
-    res.json({ tutors, learners })
-})
-
-// ----- admin only: list of every user -----
-
-router.get("/admin/users", verifyToken, requireRole("admin"), async (req, res) => {
-    let users = await User.find()
-    res.json(users.map(safeUser))
-})
-
-// admin only: delete a user, their uploaded picture/video and all their sessions
-router.delete("/admin/users/:id", verifyToken, requireRole("admin"), async (req, res) => {
-    let user = await User.findOne({ id: req.params.id })
-    if (!user) {
-        return res.status(404).json({ message: "User not found" })
-    }
-
-    deleteOldFile(user.pictureUrl)
-    deleteOldFile(user.videoUrl)
-
-    await User.deleteOne({ id: user.id })
-    await Connection.deleteMany({ $or: [{ teacherId: user.id }, { learnerId: user.id }] })
-    res.json({ message: "User deleted" })
+    let notSuspended = { suspended: { $ne: true } }
+    let tutors = await User.find({ role: "teacher", ...notSuspended }).sort({ coins: -1 })
+    let learners = await User.find({ role: "learner", ...notSuspended }).sort({ coins: -1 })
+    res.json({ tutors: tutors.map(publicUser), learners: learners.map(publicUser) })
 })
 
 // ----- edit my profile -----
 
-router.put("/profile", verifyToken, async (req, res) => {
-    if (req.user.role === "admin") {
-        return res.status(403).json({ message: "The admin account cannot be edited." })
-    }
-    let { name, bio } = req.body
-    if (!name || name.trim() == "") {
-        return res.status(400).json({ message: "Name cannot be empty." })
-    }
-
-    req.user.name = name.trim()
-    req.user.bio = (bio || "").trim()
+router.put("/profile", verifyToken, requirePermission("profile:edit"), validate(rules.profile), async (req, res) => {
+    req.user.name = req.body.name
+    req.user.bio = req.body.bio || ""
     await req.user.save()
     res.json(safeUser(req.user))
 })
 
-// ----- skills: teachers add "teach" skills, learners add "learn" skills -----
+// ----- skills: teachers keep "teach" skills, learners keep "learn" skills -----
 
-router.post("/skills", verifyToken, async (req, res) => {
-    let skill = (req.body.skill || "").trim()
-    if (req.user.role === "admin") {
-        return res.status(403).json({ message: "Admins don't have skills." })
+function mySkillList(user) {
+    if (user.role === "teacher") return user.teachSkills
+    if (user.role === "learner") return user.learnSkills
+    throw new AppError(403, "Admins don't have skills.")
+}
+
+router.post("/skills", verifyToken, validate(rules.skill), async (req, res) => {
+    let list = mySkillList(req.user)
+    let skill = req.body.skill
+
+    if (list.some((s) => s.toLowerCase() === skill.toLowerCase())) {
+        throw new AppError(400, "You already added this skill.")
     }
-    if (skill == "") {
-        return res.status(400).json({ message: "Please enter a skill." })
+    if (list.length >= 30) {
+        throw new AppError(400, "You can add at most 30 skills.")
     }
 
-    let list = req.user.role === "teacher" ? req.user.teachSkills : req.user.learnSkills
     list.push(skill)
     await req.user.save()
     res.json(safeUser(req.user))
 })
 
-router.delete("/skills/:index", verifyToken, async (req, res) => {
-    if (req.user.role === "admin") {
-        return res.status(403).json({ message: "Admins don't have skills." })
-    }
-
-    let list = req.user.role === "teacher" ? req.user.teachSkills : req.user.learnSkills
-    let index = Number(req.params.index)
-    if (!Number.isInteger(index) || index < 0 || index >= list.length) {
-        return res.status(404).json({ message: "Skill not found" })
+router.delete("/skills/:index", verifyToken, validate(rules.skillIndex), async (req, res) => {
+    let list = mySkillList(req.user)
+    let index = req.params.index
+    if (index >= list.length) {
+        throw new AppError(404, "Skill not found")
     }
 
     list.splice(index, 1)
@@ -104,37 +86,24 @@ router.delete("/skills/:index", verifyToken, async (req, res) => {
 
 // ----- uploads -----
 
-// removes the old file from the disk when a new one replaces it
-function deleteOldFile(url) {
-    if (!url) return
-    fs.unlink(path.join(__dirname, "..", url), (err) => {
-        if (err) console.log("could not delete old file:", err.message)
-    })
-}
-
 // profile picture: teachers and learners
-router.post("/profile/picture", verifyToken, (req, res, next) => {
-    if (req.user.role === "admin") {
-        return res.status(403).json({ message: "The admin account cannot be edited." })
-    }
-    next()
-}, uploadPicture, async (req, res) => {
-    deleteOldFile(req.user.pictureUrl)
+router.post("/profile/picture", verifyToken, requirePermission("profile:edit"), uploadPicture, async (req, res) => {
+    deleteUploadedFile(req.user.pictureUrl)
     req.user.pictureUrl = "/uploads/profile-pictures/" + req.file.filename
     await req.user.save()
     res.json(safeUser(req.user))
 })
 
 // introduction video: teachers only
-router.post("/profile/video", verifyToken, requireRole("teacher"), uploadVideo, async (req, res) => {
-    deleteOldFile(req.user.videoUrl)
+router.post("/profile/video", verifyToken, requirePermission("video:upload"), uploadVideo, async (req, res) => {
+    deleteUploadedFile(req.user.videoUrl)
     req.user.videoUrl = "/uploads/intro-videos/" + req.file.filename
     await req.user.save()
     res.json(safeUser(req.user))
 })
 
-router.delete("/profile/video", verifyToken, requireRole("teacher"), async (req, res) => {
-    deleteOldFile(req.user.videoUrl)
+router.delete("/profile/video", verifyToken, requirePermission("video:upload"), async (req, res) => {
+    deleteUploadedFile(req.user.videoUrl)
     req.user.videoUrl = ""
     await req.user.save()
     res.json(safeUser(req.user))
