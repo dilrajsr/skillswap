@@ -1,0 +1,391 @@
+@import "tailwindcss";
+
+/*
+ * Skill Swap — Cream & Cobalt Library
+ * Tokens from design/skill_swap_design_system.md (light theme).
+ * Warm ivory paper, charcoal ink, cobalt for teaching/primary actions,
+ * vermilion for learning requests, flat hairline borders instead of shadows.
+ */
+@theme {
+  /* ---------- Typography ---------- */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bitter", Georgia, "Times New Roman", serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-display-lg: 52px;
+  --text-display-lg--line-height: 58px;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-display-md: 40px;
+  --text-display-md--line-height: 46px;
+  --text-display-md--letter-spacing: -0.5px;
+  --text-display-md--font-weight: 600;
+  --text-display-md-mobile: 28px;
+  --text-display-md-mobile--line-height: 34px;
+  --text-display-md-mobile--letter-spacing: -0.25px;
+  --text-display-md-mobile--font-weight: 600;
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 38px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 26px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.4px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 500;
+
+  /* ---------- Colour roles ---------- */
+  --color-primary: #2563eb;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d7e4ff;
+  --color-on-primary-container: #1e3a8a;
+  --color-secondary: #c83214;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ffe4d6;
+  --color-on-secondary-container: #9a3412;
+  --color-tertiary: #334155;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #e2e8f0;
+  --color-on-tertiary-container: #1e293b;
+  --color-error: #b91c1c;
+  --color-on-error: #ffffff;
+  --color-error-container: #fee2e2;
+  --color-on-error-container: #7f1d1d;
+  --color-background: #fbf9f5;
+  --color-on-background: #1c1b18;
+  --color-surface: #fbf9f5;
+  --color-surface-dim: #eae5dc;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f3efe6;
+  --color-surface-container: #ece7dc;
+  --color-surface-container-high: #e4dfd3;
+  --color-surface-container-highest: #dbd5c8;
+  --color-on-surface: #1c1b18;
+  --color-surface-variant: #e4dfd3;
+  --color-on-surface-variant: #57534e;
+  --color-outline: #78716c;
+  --color-outline-variant: #e2ddd3;
+  --color-inverse-surface: #1c1b18;
+  --color-inverse-on-surface: #f3efe6;
+  --color-inverse-primary: #93c5fd;
+
+  /* Status roles (extension: the spec defines none, so these follow its container/on-container pattern) */
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+
+  /* Video stage: always dark, in both themes */
+  --color-stage: #1c1b18;
+  --color-stage-raised: #2e2c27;
+  --color-stage-deep: #0c0b0a;
+
+  /* Warm "ink" neutral scale built from the surface/ink tokens (replaces cool slate) */
+  --color-ink-50: #fbf9f5;
+  --color-ink-100: #f3efe6;
+  --color-ink-200: #e2ddd3;
+  --color-ink-300: #cfc8bb;
+  --color-ink-400: #a8a29e;
+  --color-ink-500: #78716c;
+  --color-ink-600: #57534e;
+  --color-ink-700: #44403c;
+  --color-ink-800: #292723;
+  --color-ink-900: #1c1b18;
+  --color-ink-950: #141311;
+
+  /* Cobalt scale (primary) — kept as "brand" so existing utilities keep working */
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #d7e4ff;
+  --color-brand-200: #b9cdfb;
+  --color-brand-500: #3b6fe8;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1e40af;
+  --color-brand-900: #1e3a8a;
+
+  /* ---------- Shape: Crisp Notebook ---------- */
+  --radius-xs: 4px;  /* tags, metadata */
+  --radius-sm: 6px;  /* buttons, inputs */
+  --radius-md: 8px;  /* cards, panels */
+  --radius-lg: 12px; /* large media */
+
+  /* ---------- Spacing (4/8 grid) ---------- */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-section-lg: 72px;
+  --spacing-page-margin: 32px;
+  --container-page: 1200px;
+
+  /* ---------- Motion ---------- */
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --animate-fade-in: fade-in 200ms cubic-bezier(0.2, 0, 0, 1);
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/*
+ * Dark theme — "dark" palette from the design system.
+ * Every utility reads var(--color-*), so swapping the variables re-themes the app.
+ * The theme is set on <html data-theme="light|dark"> by the script in index.html
+ * (system preference by default, or the user's choice from the navbar toggle).
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-primary: #93c5fd;
+    --color-on-primary: #1e3a8a;
+    --color-primary-container: #1e40af;
+    --color-on-primary-container: #dbeafe;
+    --color-secondary: #fdba74;
+    --color-on-secondary: #7c2d12;
+    --color-secondary-container: #9a3412;
+    --color-on-secondary-container: #ffedd5;
+    --color-tertiary: #cbd5e1;
+    --color-on-tertiary: #1e293b;
+    --color-tertiary-container: #334155;
+    --color-on-tertiary-container: #f1f5f9;
+    --color-error: #fca5a5;
+    --color-on-error: #450a0a;
+    --color-error-container: #7f1d1d;
+    --color-on-error-container: #fee2e2;
+    --color-background: #141311;
+    --color-on-background: #f3efe6;
+    --color-surface: #141311;
+    --color-surface-dim: #141311;
+    --color-surface-bright: #292723;
+    --color-surface-container-lowest: #0c0b0a;
+    --color-surface-container-low: #1c1b18;
+    --color-surface-container: #24221e;
+    --color-surface-container-high: #2e2c27;
+    --color-surface-container-highest: #38352f;
+    --color-on-surface: #f3efe6;
+    --color-surface-variant: #2e2c27;
+    --color-on-surface-variant: #a8a29e;
+    --color-outline: #78716c;
+    --color-outline-variant: #2e2c27;
+    --color-inverse-surface: #fbf9f5;
+    --color-inverse-on-surface: #1c1b18;
+    --color-inverse-primary: #1e40af;
+
+    --color-success: #86efac;
+    --color-on-success: #052e16;
+    --color-success-container: #14532d;
+    --color-on-success-container: #dcfce7;
+    --color-warning: #fcd34d;
+    --color-on-warning: #451a03;
+    --color-warning-container: #78350f;
+    --color-on-warning-container: #fef3c7;
+
+    /* ink scale inverts: low numbers stay "page", high numbers stay "text" */
+    --color-ink-50: #141311;
+    --color-ink-100: #1c1b18;
+    --color-ink-200: #2e2c27;
+    --color-ink-300: #45423b;
+    --color-ink-400: #78716c;
+    --color-ink-500: #a8a29e;
+    --color-ink-600: #c4beb5;
+    --color-ink-700: #d8d2c8;
+    --color-ink-800: #e8e3d9;
+    --color-ink-900: #f3efe6;
+    --color-ink-950: #fbf9f5;
+
+    --color-brand-50: #16203a;
+    --color-brand-100: #1e3470;
+    --color-brand-200: #2b4a9e;
+    --color-brand-500: #60a5fa;
+    --color-brand-600: #93c5fd;
+    --color-brand-700: #bfdbfe;
+    --color-brand-900: #dbeafe;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface font-sans text-body-md text-on-surface antialiased;
+    font-feature-settings: "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply text-on-surface text-balance;
+  }
+  h1, h2 {
+    @apply font-display;
+  }
+  ::selection {
+    @apply bg-primary-container text-on-primary-container;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Buttons ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-transparent px-4 py-2.5 text-label-lg whitespace-nowrap
+      transition-[background-color,border-color,color,transform] duration-120 ease-state-change active:scale-[0.98]
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply bg-primary text-on-primary hover:bg-brand-700;
+  }
+  .btn-accent {
+    @apply bg-secondary text-on-secondary hover:bg-on-secondary-container;
+  }
+  .btn-secondary {
+    @apply border-outline-variant bg-surface-container-lowest text-on-surface hover:border-outline hover:bg-surface-container-low
+      dark:border-outline/50 dark:bg-surface-container dark:hover:bg-surface-container-high;
+  }
+  .btn-danger {
+    @apply bg-error text-on-error hover:bg-on-error-container;
+  }
+  .btn-success {
+    @apply bg-success text-on-success hover:bg-success/85;
+  }
+  .btn-ghost {
+    @apply text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-body-sm font-semibold;
+  }
+  .btn-lg {
+    @apply px-6 py-3 text-title-md;
+  }
+
+  /* ---------- Surfaces ---------- */
+  .card {
+    @apply rounded-md border border-outline-variant bg-surface-container-lowest p-6;
+  }
+  .card-interactive {
+    @apply transition-[border-color,background-color] duration-200 ease-surface-enter hover:border-primary;
+  }
+  .panel {
+    @apply rounded-md border border-outline-variant bg-surface-container-low p-6;
+  }
+
+  /* ---------- Form fields ---------- */
+  .input {
+    @apply w-full rounded-sm border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface
+      transition-[border-color,box-shadow] duration-120 ease-state-change
+      placeholder:text-ink-400 hover:border-outline focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none
+      disabled:bg-surface-container-low disabled:text-on-surface-variant;
+  }
+  .input-error {
+    @apply border-error focus:border-error focus:ring-error-container;
+  }
+  .label {
+    @apply mb-1.5 block text-label-lg text-on-surface;
+  }
+
+  /* ---------- Type helpers ---------- */
+  .page-title {
+    @apply font-display text-display-md-mobile sm:text-display-md;
+  }
+  .page-subtitle {
+    @apply mt-2 text-body-lg text-on-surface-variant;
+  }
+  .section-title {
+    @apply font-display text-headline-md sm:text-headline-lg;
+  }
+  /* small mono metadata label, e.g. "Teaches", "45 min", "14 swaps" */
+  .eyebrow {
+    @apply font-mono text-label-sm tracking-wider text-on-surface-variant uppercase tabular-nums;
+  }
+  .meta {
+    @apply font-mono text-label-md text-on-surface-variant tabular-nums;
+  }
+
+  /* ---------- Chips / tags ---------- */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-xs border border-outline-variant bg-surface-container-low px-2 py-0.5 font-mono text-label-md
+      whitespace-nowrap text-on-surface tabular-nums;
+  }
+  .chip-teach {
+    @apply border-transparent bg-primary-container text-on-primary-container;
+  }
+  .chip-learn {
+    @apply border-transparent bg-secondary-container text-on-secondary-container;
+  }
+
+  .link {
+    @apply font-semibold text-primary underline-offset-4 hover:text-brand-700 hover:underline;
+  }
+
+  /* ---------- Study-room & interactive notebook helpers ---------- */
+  .kbd {
+    @apply inline-flex items-center gap-0.5 rounded-xs border border-outline-variant bg-surface-container-low px-1.5 py-0.5 font-mono text-label-sm text-on-surface-variant tabular-nums;
+  }
+  .pill-filter {
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-body-sm font-medium text-on-surface-variant
+      transition-[background-color,border-color,color] duration-120 ease-state-change hover:border-outline hover:bg-surface-container-low hover:text-on-surface;
+  }
+  .pill-filter-active {
+    @apply border-primary bg-primary-container text-on-primary-container hover:border-primary hover:bg-primary-container hover:text-on-primary-container;
+  }
+  .ruled-notebook {
+    background-image: linear-gradient(to bottom, transparent 27px, color-mix(in srgb, var(--color-outline-variant) 55%, transparent) 28px);
+    background-size: 100% 28px;
+    line-height: 28px;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-xs bg-surface-container-high;
+  }
+}
